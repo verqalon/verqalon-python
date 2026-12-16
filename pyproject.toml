@@ -1,0 +1,46 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "verqalon"
+version = "1.0.0"
+description = "Official Python SDK & CLI for Verqalon (verqalon.com) — 5-Gate Pre-Synthesis & Pre-Hardware Computational Falsification (GC-5), KL-SHA256 Kill Ledger Verification, and 384-Well SD-ECHO Exports."
+readme = "README.md"
+requires-python = ">=3.10"
+license = {text = "MIT"}
+authors = [{name = "Verqalon"}]
+keywords = [
+  "drug-discovery",
+  "cheminformatics",
+  "computational-chemistry",
+  "protac",
+  "cns-mpo",
+  "rdkit",
+  "pharmacokinetics",
+  "alphafold3",
+  "boltz-2",
+  "falsification",
+  "verqalon"
+]
+classifiers = [
+  "Development Status :: 5 - Production/Stable",
+  "Intended Audience :: Science/Research",
+  "License :: OSI Approved :: MIT License",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.10",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Topic :: Scientific/Engineering :: Bio-Informatics",
+  "Topic :: Scientific/Engineering :: Chemistry",
+]
+
+[project.urls]
+Homepage = "https://verqalon.com"
+Studio = "https://verqalon.com/studio"
+Benchmarks = "https://verqalon.com/benchmarks"
+BlindVault = "https://verqalon.com/vault"
+Repository = "https://github.com/verqalon/verqalon-python"
+
+[project.scripts]
+verqalon = "verqalon.cli:main"
