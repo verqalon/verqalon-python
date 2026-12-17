@@ -1,4 +1,4 @@
-"""Zero-dependency Python client for the Verqalon GC-5 REST API (https://verqalon.com)."""
+"""Zero-dependency Python client for the Verqalon GC-5 & GC-5H REST API (https://verqalon.com)."""
 
 from __future__ import annotations
 
@@ -67,7 +67,7 @@ class VerqalonClient:
         url = f"{self.base_url}{path}"
         headers = {
             "Accept": "application/json",
-            "User-Agent": "verqalon-python/1.0.0 (+https://verqalon.com)",
+            "User-Agent": "verqalon-python/1.1.0 (+https://verqalon.com)",
         }
         data: Optional[bytes] = None
         if body is not None:
@@ -107,8 +107,12 @@ class VerqalonClient:
         return cls(api_key=resp["api_key"], base_url=base_url), resp
 
     def health(self) -> Dict[str, Any]:
-        """Check live Verqalon GC-5 engine status."""
+        """Check live Verqalon GC-5 + GC-5H engine status."""
         return self._request("GET", "/api/v1/health")
+
+    def catalog(self) -> Dict[str, Any]:
+        """Fetch commercial catalog, molecular/hardware calibration presets, and material tables."""
+        return self._request("GET", "/api/v1/catalog")
 
     def benchmarks(self) -> Dict[str, Any]:
         """Retrieve the 15 DOI-calibrated pre-wet-lab falsification benchmarks (512 controls)."""
@@ -140,18 +144,109 @@ class VerqalonClient:
         zero_retention:
             Optional per-workspace override; enable Zero-Retention via ``set_zero_retention(True)``.
         """
+        body: Dict[str, Any] = {
+            "candidate_name": candidate_name,
+            "modality": modality,
+            "smiles": smiles,
+        }
         if zero_retention is not None:
-            self.set_zero_retention(bool(zero_retention))
-        return self._request(
-            "POST",
-            "/api/v1/falsify",
-            body={
-                "candidate_name": candidate_name,
-                "modality": modality,
-                "smiles": smiles,
+            body["zero_retention"] = bool(zero_retention)
+        return self._request("POST", "/api/v1/falsify", body=body, require_auth=True)
+
+    def falsify_batch(
+        self,
+        candidates: List[Dict[str, str]],
+        zero_retention: Optional[bool] = None,
+    ) -> Dict[str, Any]:
+        """
+        Screen 1 to 25 SMILES candidates in a single authenticated batch call.
+
+        Each candidate dict must contain ``smiles`` and optionally ``candidate_name``
+        and ``modality`` (``"small_molecule"``, ``"cns_lead"``, or ``"protac_degrader"``).
+        """
+        if not candidates or len(candidates) > 25:
+            raise ValueError("candidates must contain between 1 and 25 molecular entries.")
+        normalized = [
+            {
+                "candidate_name": str(c.get("candidate_name") or f"BATCH-{idx + 1:02d}"),
+                "modality": str(c.get("modality") or "small_molecule"),
+                "smiles": str(c["smiles"]),
+            }
+            for idx, c in enumerate(candidates)
+        ]
+        body: Dict[str, Any] = {"candidates": normalized}
+        if zero_retention is not None:
+            body["zero_retention"] = bool(zero_retention)
+        return self._request("POST", "/api/v1/falsify/batch", body=body, require_auth=True)
+
+    def falsify_hardware(
+        self,
+        design_name: str = "VQ-HW-DESIGN",
+        material: str = "invar_36",
+        mating_substrate: str = "fused_silica",
+        process: str = "wire_edm_5axis",
+        span_mm: float = 38.0,
+        web_thickness_mm: float = 2.60,
+        width_mm: float = 18.0,
+        fillet_radius_mm: float = 2.20,
+        applied_load_n: float = 12.0,
+        delta_temp_k: float = 296.0,
+        tolerance_um: float = 1.5,
+        max_drift_um: float = 12.0,
+        min_freq_hz: float = 220.0,
+        zero_retention: Optional[bool] = None,
+    ) -> Dict[str, Any]:
+        """
+        Execute deterministic 5-Gate Pre-Hardware Computational Falsification (GC-5H).
+
+        Evaluates 5-axis CNC/Wire-EDM DFM & notch Kt (H1), cryogenic/thermal differential
+        CTE drift (H2), Von Mises yield / Euler buckling / Goodman fatigue (H3), modal
+        resonance + 50 ms stiff SciPy Radau shock ODE (H4), and 500-draw CNC tolerance
+        stack-up Monte Carlo (H5), emitting KL-SHA256 + SD-CNC (CMM CSV, CalculiX .inp, STEP AP242).
+        """
+        body: Dict[str, Any] = {
+            "design_name": design_name,
+            "material": material,
+            "mating_substrate": mating_substrate,
+            "process": process,
+            "span_mm": float(span_mm),
+            "web_thickness_mm": float(web_thickness_mm),
+            "width_mm": float(width_mm),
+            "fillet_radius_mm": float(fillet_radius_mm),
+            "applied_load_n": float(applied_load_n),
+            "delta_temp_k": float(delta_temp_k),
+            "tolerance_um": float(tolerance_um),
+            "max_drift_um": float(max_drift_um),
+            "min_freq_hz": float(min_freq_hz),
+        }
+        if zero_retention is not None:
+            body["zero_retention"] = bool(zero_retention)
+        return self._request("POST", "/api/v1/falsify/hardware", body=body, require_auth=True)
+
+    def export_job_artifact(self, job_id: str, export_format: str) -> str:
+        """
+        Download a persisted artifact as raw UTF-8 text.
+
+        Supported formats: ``kill_ledger``, ``echo_csv``, ``af3_json``, ``boltz2_yaml`` (GC-5),
+        or ``cmm_csv``, ``calculix_inp``, ``step_ap242`` (GC-5H).
+        """
+        if not self.api_key:
+            raise ValueError("VERQALON_API_KEY is required to download job exports.")
+        url = f"{self.base_url}/api/v1/jobs/{job_id}/export/{export_format}"
+        req = urllib.request.Request(
+            url,
+            method="GET",
+            headers={
+                "X-API-Key": self.api_key,
+                "User-Agent": "verqalon-python/1.1.0 (+https://verqalon.com)",
             },
-            require_auth=True,
         )
+        try:
+            with urllib.request.urlopen(req, timeout=self.timeout) as resp:
+                return resp.read().decode("utf-8")
+        except urllib.error.HTTPError as exc:
+            err_body = exc.read().decode("utf-8", errors="ignore")
+            raise VerqalonAPIError(exc.code, err_body) from exc
 
     def set_zero_retention(self, enabled: bool) -> Dict[str, Any]:
         """Toggle ephemeral Zero-Retention mode on the active tenant workspace."""

@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "verqalon"
-version = "1.0.0"
-description = "Official Python SDK & CLI for Verqalon (verqalon.com) — 5-Gate Pre-Synthesis & Pre-Hardware Computational Falsification (GC-5), KL-SHA256 Kill Ledger Verification, and 384-Well SD-ECHO Exports."
+version = "1.1.0"
+description = "Official Python SDK & CLI for Verqalon (verqalon.com) — 5-Gate Molecular (GC-5) & Pre-Hardware CNC/Cryo (GC-5H) Computational Falsification, Batch Screening, KL-SHA256 Verification, and SD-ECHO / SD-CNC Exports."
 readme = "README.md"
 requires-python = ">=3.10"
 license = {text = "MIT"}
@@ -20,6 +20,9 @@ keywords = [
   "pharmacokinetics",
   "alphafold3",
   "boltz-2",
+  "pre-hardware",
+  "cnc-dfm",
+  "cryogenics",
   "falsification",
   "verqalon"
 ]
@@ -40,6 +43,8 @@ Homepage = "https://verqalon.com"
 Studio = "https://verqalon.com/studio"
 Benchmarks = "https://verqalon.com/benchmarks"
 BlindVault = "https://verqalon.com/vault"
+ZenodoDOI = "https://doi.org/10.5281/zenodo.25309148"
+HuggingFaceDataset = "https://huggingface.co/datasets/Verqalon/gc5-falsification-benchmarks"
 Repository = "https://github.com/verqalon/verqalon-python"
 
 [project.scripts]

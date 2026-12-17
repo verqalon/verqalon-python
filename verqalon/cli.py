@@ -13,7 +13,7 @@ from .client import VerqalonClient, verify_kill_ledger_sha256
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
         prog="verqalon",
-        description="Verqalon GC-5 Pre-Synthesis Computational Falsification CLI (https://verqalon.com)",
+        description="Verqalon GC-5 (Molecular) & GC-5H (Pre-Hardware) Computational Falsification CLI (https://verqalon.com)",
     )
     parser.add_argument("--base-url", default="https://verqalon.com", help="Verqalon API base URL")
     sub = parser.add_subparsers(dest="cmd", required=True)
@@ -35,6 +35,26 @@ def main(argv: list[str] | None = None) -> int:
         choices=["small_molecule", "cns_lead", "protac_degrader"],
     )
     p_fal.add_argument("--api-key", default=None, help="vq_live_... key (or set VERQALON_API_KEY)")
+
+    p_hw = sub.add_parser("falsify-hardware", help="Run 5-Gate GC-5H pre-CNC/cryo hardware falsification")
+    p_hw.add_argument("--name", default="VQ-HW-CRYO-01", help="Hardware design identifier")
+    p_hw.add_argument("--material", default="invar_36", choices=["invar_36", "ti_6al_4v", "al_6061_t6", "al_7075_t6", "ss_316l", "sic_sintered"])
+    p_hw.add_argument("--substrate", default="fused_silica", choices=["fused_silica", "zerodur", "invar_36", "ti_6al_4v", "silicon_wafer", "al_6061_t6"])
+    p_hw.add_argument("--process", default="wire_edm_5axis", choices=["wire_edm_5axis", "cnc_5axis", "diamond_turning"])
+    p_hw.add_argument("--span", type=float, default=38.0, help="Flexure span L (mm)")
+    p_hw.add_argument("--web", type=float, default=2.60, help="Minimum web thickness t (mm)")
+    p_hw.add_argument("--width", type=float, default=18.0, help="Section width b (mm)")
+    p_hw.add_argument("--fillet", type=float, default=2.20, help="Fillet radius R (mm)")
+    p_hw.add_argument("--load", type=float, default=12.0, help="Applied load F (N)")
+    p_hw.add_argument("--dt", type=float, default=296.0, help="Thermal excursion Delta T (K)")
+    p_hw.add_argument("--tol", type=float, default=1.5, help="Datum tolerance +/- (um)")
+    p_hw.add_argument("--max-drift", type=float, default=12.0, help="Thermal drift budget (um)")
+    p_hw.add_argument("--min-freq", type=float, default=220.0, help="Minimum natural frequency f1 (Hz)")
+    p_hw.add_argument("--api-key", default=None, help="vq_live_... key (or set VERQALON_API_KEY)")
+
+    p_bat = sub.add_parser("falsify-batch", help="Screen up to 25 SMILES candidates from a JSON list file")
+    p_bat.add_argument("--file", required=True, help="JSON file containing a list of candidate objects")
+    p_bat.add_argument("--api-key", default=None, help="vq_live_... key (or set VERQALON_API_KEY)")
 
     p_ver = sub.add_parser("verify-ledger", help="Verify SHA-256 integrity of a KL-SHA256 JSON file")
     p_ver.add_argument("path", help="Path to KL-SHA256-*.json file")
@@ -66,6 +86,27 @@ def main(argv: list[str] | None = None) -> int:
         print(json.dumps(client.list_blind_vault(), indent=2))
     elif args.cmd == "falsify":
         res = client.falsify(smiles=args.smiles, candidate_name=args.name, modality=args.modality)
+        print(json.dumps(res, indent=2))
+    elif args.cmd == "falsify-hardware":
+        res = client.falsify_hardware(
+            design_name=args.name,
+            material=args.material,
+            mating_substrate=args.substrate,
+            process=args.process,
+            span_mm=args.span,
+            web_thickness_mm=args.web,
+            width_mm=args.width,
+            fillet_radius_mm=args.fillet,
+            applied_load_n=args.load,
+            delta_temp_k=args.dt,
+            tolerance_um=args.tol,
+            max_drift_um=args.max_drift,
+            min_freq_hz=args.min_freq,
+        )
+        print(json.dumps(res, indent=2))
+    elif args.cmd == "falsify-batch":
+        candidates = json.loads(Path(args.file).read_text(encoding="utf-8"))
+        res = client.falsify_batch(candidates=candidates)
         print(json.dumps(res, indent=2))
     return 0
 
