@@ -26,10 +26,10 @@ Verqalon eliminates **90–98%** of dead-end therapeutic molecules (`GC-5`) and 
 
 ---
 
-## Quickstart (`v1.2.0`)
+## Quickstart (`v1.3.0`)
 
 ```bash
-pip install "git+https://github.com/verqalon/verqalon-python.git@v1.2.0"
+pip install "git+https://github.com/verqalon/verqalon-python.git@v1.3.0"
 ```
 
 ### Python API (Molecular `GC-5`, Batch Screening & Pre-Hardware `GC-5H`)
@@ -88,6 +88,7 @@ verqalon vault
 verqalon falsify --name CNS-01 --modality cns_lead --smiles "COc1ccc(-c2nc(C3CC3)c(C(=O)N4CCOCC4)o2)cc1F"
 verqalon falsify-hardware --name VQ-HW-CRYO-01 --material invar_36 --substrate fused_silica --dt 296
 verqalon falsify-batch --file candidates.json
+verqalon compare --name-a PARA --smiles-a "Cc1ccc(S(=O)(=O)Nc2ccc(C(=O)N3CCCC3)cc2)cc1" --name-b ORTHO --smiles-b "Cc1ccc(S(=O)(=O)Nc2ccccc2C(=O)N2CCCC2)cc1"
 verqalon verify-ledger KL-SHA256-job_abc123.json
 ```
 
@@ -101,4 +102,4 @@ verqalon verify-ledger KL-SHA256-job_abc123.json
 - **Pre-CRO & Pre-CNC Falsification Audits:** [https://verqalon.com/audits](https://verqalon.com/audits)
 - **Blind Vault™ (`BV-NDA`, 8 Pre-Cleared Assets):** [https://verqalon.com/vault](https://verqalon.com/vault)
 - **15 DOI Calibration Benchmarks & Web Crypto Verifier:** [https://verqalon.com/benchmarks](https://verqalon.com/benchmarks)
-- **Governance & Pharma IT Compliance:** [Terms](https://verqalon.com/terms) · [Privacy](https://verqalon.com/privacy) · [Security](https://verqalon.com/security)
+- **Governance & Pharma IT Compliance:** [Terms](https://verqalon.com/terms) · [Privacy](https://verqalon.com/privacy) · [Security](https://verqalon.com/security) · [Compliance Dossier](https://verqalon.com/compliance)

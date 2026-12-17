@@ -39,6 +39,8 @@ class TestVerqalonSDK(unittest.TestCase):
             client.falsify_hardware(design_name="VQ-HW-CRYO-01")
         with self.assertRaises(ValueError):
             client.falsify_batch([{"smiles": "CCO", "candidate_name": "EtOH"}])
+        with self.assertRaises(ValueError):
+            client.compare(smiles_a="CCO", smiles_b="CCCO")
 
     def test_batch_size_bounds_validation(self) -> None:
         client = VerqalonClient(api_key="vq_live_dummy_key_for_unit_test", base_url="https://verqalon.com")

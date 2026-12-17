@@ -67,7 +67,7 @@ class VerqalonClient:
         url = f"{self.base_url}{path}"
         headers = {
             "Accept": "application/json",
-            "User-Agent": "verqalon-python/1.2.0 (+https://verqalon.com)",
+            "User-Agent": "verqalon-python/1.3.0 (+https://verqalon.com)",
         }
         data: Optional[bytes] = None
         if body is not None:
@@ -191,6 +191,28 @@ class VerqalonClient:
             body["zero_retention"] = bool(zero_retention)
         return self._request("POST", "/api/v1/falsify/batch", body=body, require_auth=True)
 
+    def compare(
+        self,
+        smiles_a: str,
+        smiles_b: str,
+        name_a: str = "CANDIDATE-A",
+        name_b: str = "CANDIDATE-B",
+        modality_a: str = "small_molecule",
+        modality_b: str = "small_molecule",
+        zero_retention: Optional[bool] = None,
+    ) -> Dict[str, Any]:
+        """
+        Execute head-to-head 5-Gate (GC-5) A/B physical comparison between two molecules
+        (e.g., constitutional 3D regioisomers or bioisostere rescue pairs). Meters 2 runs.
+        """
+        body: Dict[str, Any] = {
+            "candidate_a": {"candidate_name": name_a, "modality": modality_a, "smiles": smiles_a},
+            "candidate_b": {"candidate_name": name_b, "modality": modality_b, "smiles": smiles_b},
+        }
+        if zero_retention is not None:
+            body["zero_retention"] = bool(zero_retention)
+        return self._request("POST", "/api/v1/falsify/compare", body=body, require_auth=True)
+
     def falsify_hardware(
         self,
         design_name: str = "VQ-HW-DESIGN",
@@ -250,7 +272,7 @@ class VerqalonClient:
             method="GET",
             headers={
                 "X-API-Key": self.api_key,
-                "User-Agent": "verqalon-python/1.2.0 (+https://verqalon.com)",
+                "User-Agent": "verqalon-python/1.3.0 (+https://verqalon.com)",
             },
         )
         try:

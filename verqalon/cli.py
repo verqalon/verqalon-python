@@ -58,6 +58,15 @@ def main(argv: list[str] | None = None) -> int:
     p_bat.add_argument("--file", required=True, help="JSON file containing a list of candidate objects")
     p_bat.add_argument("--api-key", default=None, help="vq_live_... key (or set VERQALON_API_KEY)")
 
+    p_cmp = sub.add_parser("compare", help="Head-to-head A/B GC-5 comparison of two SMILES analogs")
+    p_cmp.add_argument("--smiles-a", required=True, help="Candidate A SMILES")
+    p_cmp.add_argument("--smiles-b", required=True, help="Candidate B SMILES")
+    p_cmp.add_argument("--name-a", default="CANDIDATE-A")
+    p_cmp.add_argument("--name-b", default="CANDIDATE-B")
+    p_cmp.add_argument("--modality-a", default="small_molecule", choices=["small_molecule", "cns_lead", "protac_degrader"])
+    p_cmp.add_argument("--modality-b", default="small_molecule", choices=["small_molecule", "cns_lead", "protac_degrader"])
+    p_cmp.add_argument("--api-key", default=None, help="vq_live_... key (or set VERQALON_API_KEY)")
+
     p_ver = sub.add_parser("verify-ledger", help="Verify SHA-256 integrity of a KL-SHA256 JSON file")
     p_ver.add_argument("path", help="Path to KL-SHA256-*.json file")
 
@@ -113,6 +122,16 @@ def main(argv: list[str] | None = None) -> int:
     elif args.cmd == "falsify-batch":
         candidates = json.loads(Path(args.file).read_text(encoding="utf-8"))
         res = client.falsify_batch(candidates=candidates)
+        print(json.dumps(res, indent=2))
+    elif args.cmd == "compare":
+        res = client.compare(
+            smiles_a=args.smiles_a,
+            smiles_b=args.smiles_b,
+            name_a=args.name_a,
+            name_b=args.name_b,
+            modality_a=args.modality_a,
+            modality_b=args.modality_b,
+        )
         print(json.dumps(res, indent=2))
     return 0
 
