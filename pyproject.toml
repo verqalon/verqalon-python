@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "verqalon"
-version = "1.5.0"
+version = "1.6.0"
 description = "Official Python SDK & CLI for Verqalon (verqalon.com) — 5-Gate Molecular (GC-5), A/B Comparator, Pre-Hardware CNC/Cryo (GC-5H), 6-Alloy Pareto Trade Studies, KL-SHA256 Verification, and SD-ECHO / SD-CNC Exports."
 readme = "README.md"
 requires-python = ">=3.10"

@@ -22,6 +22,8 @@ def main(argv: list[str] | None = None) -> int:
     sub.add_parser("status", help="Fetch public operational & calibration telemetry (702 controls, 8 vault assets)")
     sub.add_parser("benchmarks", help="Fetch the 15 DOI calibration benchmarks (512 controls)")
     sub.add_parser("hardware-benchmarks", help="Fetch the 5 Pre-Hardware engineering standards cohorts (190 designs)")
+    sub.add_parser("fda-holdout", help="Fetch External 24-Drug FDA Clinical Holdout validation & MCC")
+    sub.add_parser("changelog", help="Fetch machine-readable engine release & calibration audit trail")
     sub.add_parser("vault", help="List Blind Vault (BV-NDA) anonymized out-licensing assets")
     p_va = sub.add_parser("vault-asset", help="Fetch single Blind Vault (BV-NDA) asset JSON permalink")
     p_va.add_argument("code", help="Asset code (e.g. VQ-CNS-101 or VQ-MAT-605)")
@@ -115,6 +117,10 @@ def main(argv: list[str] | None = None) -> int:
         print(json.dumps(client.benchmarks(), indent=2))
     elif args.cmd == "hardware-benchmarks":
         print(json.dumps(client.hardware_benchmarks(), indent=2))
+    elif args.cmd == "fda-holdout":
+        print(json.dumps(client.fda_holdout(), indent=2))
+    elif args.cmd == "changelog":
+        print(json.dumps(client.changelog(), indent=2))
     elif args.cmd == "vault":
         print(json.dumps(client.list_blind_vault(), indent=2))
     elif args.cmd == "vault-asset":

@@ -71,6 +71,15 @@ class TestVerqalonSDK(unittest.TestCase):
         }
         self.assertTrue(verify_kill_ledger_sha256(ledger))
 
+    def test_v160_fda_holdout_and_changelog_surface(self) -> None:
+        from verqalon import __version__
+
+        self.assertEqual(__version__, "1.6.0")
+        client = VerqalonClient(api_key="", base_url="https://verqalon.com")
+        self.assertTrue(callable(client.fda_holdout))
+        self.assertTrue(callable(client.demo_fda_drug))
+        self.assertTrue(callable(client.changelog))
+
 
 if __name__ == "__main__":
     unittest.main()

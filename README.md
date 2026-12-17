@@ -11,8 +11,8 @@ Official zero-dependency Python 3.10+ SDK, CLI, and offline **`KL-SHA256` Kill L
 Verqalon eliminates **90–98%** of dead-end therapeutic molecules (`GC-5`) and precision mechanical/cryogenic hardware designs (`GC-5H`) before wet-lab CRO synthesis or 5-axis CNC fabrication:
 
 ### Molecular Engine (`GC-5/1.1` — `client.falsify`, `client.falsify_batch`)
-1. **`G1` — 2D Structural, Reactivity & Multiparameter Triage:** RDKit valence/MW guard (`<= 110` HA), Baell PAINS A/B/C, Brenk electrophile & arylamine CYP filters, Delaney ESOL solubility, and Wager CNS-MPO blood-brain triage.
-2. **`G2` — 3D Conformer Strain & Spatial Ceiling:** Seeded `ETKDGv3` + `MMFF94s` 3D conformer internal strain (`ΔE ≤ 5.0 kcal/mol`), 3D pharmacophore burial, and hard Kuntz Ligand Efficiency ceiling (`LE ≤ 0.50 kcal/mol/HA`).
+1. **`G1` — 2D Structural, Reactivity & Multiparameter Triage:** RDKit valence/MW guard (`<= 110` HA), Baell PAINS A/B/C, Brenk electrophile & arylamine CYP filters (strict ortho-dihydroxy catechol SMARTS), Delaney ESOL solubility, and Wager CNS-MPO blood-brain triage.
+2. **`G2` — 3D Conformer Strain, 310 K Boltzmann Ensemble & Spatial Ceiling:** Seeded `ETKDGv3` + `MMFF94s` 12-conformer internal strain (`ΔE ≤ 5.0 kcal/mol`), physiological `310 K` Boltzmann population & conformational entropy (`-T ΔS_conf`), 3D pharmacophore burial, and hard Kuntz Ligand Efficiency ceiling (`LE ≤ 0.50 kcal/mol/HA`).
 3. **`G3` — Paralog & Vital-Organ Safety Margins:** Homologous paralog isoform selectivity alongside cardiac `hERG`, platelet `BCL-xL`, and hepatic DILI occupancy bounds.
 4. **`G4` — Stiff `Radau` PK/PD & Ternary Hook-Effect Kinetics:** Implicit Runge-Kutta (`Radau`) 24-hour target engagement ODEs and heterobifunctional PROTAC hook-effect reversal margins.
 5. **`G5` — 500-Draw Coupled Monte Carlo Perturbation:** Gaussian free-energy perturbation (`σ = 0.45 kcal/mol`) requiring `≥ 75%` survival before issuing **`SD-ECHO`** (`384`-well `2.5 nL` Beckman Echo CSV + AlphaFold 3 JSON + Boltz-2 YAML).
@@ -21,15 +21,15 @@ Verqalon eliminates **90–98%** of dead-end therapeutic molecules (`GC-5`) and 
 1. **`H1` — 5-Axis CNC / Wire-EDM DFM & Notch `Kt`:** Chatter/burn-through wall floor, datum tolerance floor, slenderness `L/t ≤ 85`, and Peterson fillet `Kt ≤ 2.25`.
 2. **`H2` — Cryogenic / Thermal Differential CTE Drift:** Mating-substrate CTE drift (`µm`) over `ΔT` (up to `296 K`) and interface thermal stress ceiling (`≤ 35%` yield).
 3. **`H3` — Static Von Mises Yield, Euler Buckling & Goodman Fatigue:** Yield SF `≥ 2.0x`, buckling SF `≥ 3.0x`, and `10⁷`-cycle Goodman fatigue SF `≥ 1.5x`.
-4. **`H4` — Modal Resonance & Stiff `Radau` Shock ODE:** Fundamental frequency `f₁` floor plus `50 ms` half-step mechanical shock transient via SciPy `Radau`.
+4. **`H4` — 20-DOF Consistent-Mass Matrix FEA & Stiff `Radau` Shock ODE:** 10-element Euler-Bernoulli stiffness `[K]` / consistent mass `[M]` generalized eigensolver (`scipy.linalg.eigh`) yielding exact Modes `f₁, f₂, f₃` Hz and tip deflection, paired with a well-conditioned `50 ms` half-step mechanical shock transient ODE via SciPy `Radau`.
 5. **`H5` — 500-Draw CNC Tolerance Stack-Up Monte Carlo:** Coupled `2σ` machining tolerance + modulus/CTE perturbation requiring `≥ 90%` pre-billet yield before issuing **`SD-CNC`** (ISO-2768 CMM inspection CSV + CalculiX FEA `.inp` + ISO-10303-21 STEP AP242).
 
 ---
 
-## Quickstart (`v1.5.0`)
+## Quickstart (`v1.6.0`)
 
 ```bash
-pip install "git+https://github.com/verqalon/verqalon-python.git@v1.5.0"
+pip install "git+https://github.com/verqalon/verqalon-python.git@v1.6.0"
 ```
 
 ### Python API (Molecular `GC-5`, Batch Screening & Pre-Hardware `GC-5H`)
@@ -83,6 +83,12 @@ trade_res = client.hardware_trade_study(
     delta_temp_k=296.0,
 )
 print("Pareto Survivors:", trade_res["survivor_count"], "Recommended:", trade_res["recommended_material"])
+
+# 5. External 24-Drug FDA Clinical Holdout Validation (12 withdrawn/black-box vs. 12 approved)
+holdout = client.fda_holdout()
+print("FDA Holdout MCC:", holdout["metrics"]["matthews_corrcoef"], "Toxic Kill Sensitivity:", holdout["metrics"]["kill_sensitivity_pct"], "%")
+celecoxib_run = client.demo_fda_drug("celecoxib")
+print("Celecoxib live verdict:", celecoxib_run["verdict"], "310K Bio Pop:", celecoxib_run["gates"][1]["metrics"]["boltzmann_pop_bioactive_pct"], "%")
 ```
 
 ### Command-Line Interface (`verqalon`)
@@ -92,6 +98,9 @@ verqalon health
 verqalon status
 verqalon benchmarks
 verqalon hardware-benchmarks
+verqalon fda-holdout
+verqalon fda-holdout --drug celecoxib
+verqalon changelog
 verqalon vault
 verqalon vault-asset VQ-CNS-101
 verqalon falsify --name CNS-01 --modality cns_lead --smiles "COc1ccc(-c2nc(C3CC3)c(C(=O)N4CCOCC4)o2)cc1F"

@@ -67,7 +67,7 @@ class VerqalonClient:
         url = f"{self.base_url}{path}"
         headers = {
             "Accept": "application/json",
-            "User-Agent": "verqalon-python/1.5.0 (+https://verqalon.com)",
+            "User-Agent": "verqalon-python/1.6.0 (+https://verqalon.com)",
         }
         data: Optional[bytes] = None
         if body is not None:
@@ -122,6 +122,18 @@ class VerqalonClient:
         """Retrieve the 5 engineering-standards Pre-Hardware calibration cohorts (HM-01..HM-05, 190 designs)."""
         return self._request("GET", "/api/v1/benchmarks/hardware")
 
+    def fda_holdout(self) -> Dict[str, Any]:
+        """Retrieve the External 24-Drug FDA Clinical Holdout validation (Sens 100%, NPV 100%, MCC +0.775)."""
+        return self._request("GET", "/api/v1/benchmarks/fda-holdout")
+
+    def demo_fda_drug(self, drug_slug: str) -> Dict[str, Any]:
+        """Fetch cached full GC-5 run for any of the 24 public FDA holdout drugs (e.g. 'terfenadine', 'celecoxib')."""
+        return self._request("GET", f"/api/v1/demo/fda/{drug_slug.strip().lower()}")
+
+    def changelog(self) -> Dict[str, Any]:
+        """Retrieve machine-readable engine release & calibration audit trail."""
+        return self._request("GET", "/api/v1/catalog/changelog")
+
     def status_metrics(self) -> Dict[str, Any]:
         """Retrieve public operational & calibration telemetry (zero PII, zero customer structures)."""
         return self._request("GET", "/api/v1/status/metrics")
@@ -147,7 +159,7 @@ class VerqalonClient:
             method="GET",
             headers={
                 "Accept": "application/atom+xml, application/xml",
-                "User-Agent": "verqalon-python/1.5.0 (+https://verqalon.com)",
+                "User-Agent": "verqalon-python/1.6.0 (+https://verqalon.com)",
             },
         )
         try:
@@ -334,7 +346,7 @@ class VerqalonClient:
             method="GET",
             headers={
                 "X-API-Key": self.api_key,
-                "User-Agent": "verqalon-python/1.5.0 (+https://verqalon.com)",
+                "User-Agent": "verqalon-python/1.6.0 (+https://verqalon.com)",
             },
         )
         try:
