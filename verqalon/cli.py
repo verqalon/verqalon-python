@@ -23,6 +23,8 @@ def main(argv: list[str] | None = None) -> int:
     sub.add_parser("benchmarks", help="Fetch the 15 DOI calibration benchmarks (512 controls)")
     sub.add_parser("hardware-benchmarks", help="Fetch the 5 Pre-Hardware engineering standards cohorts (190 designs)")
     sub.add_parser("vault", help="List Blind Vault (BV-NDA) anonymized out-licensing assets")
+    p_va = sub.add_parser("vault-asset", help="Fetch single Blind Vault (BV-NDA) asset JSON permalink")
+    p_va.add_argument("code", help="Asset code (e.g. VQ-CNS-101 or VQ-MAT-605)")
 
     p_prov = sub.add_parser("provision", help="Provision an Evaluation Sandbox API key (15 runs/mo)")
     p_prov.add_argument("--name", default="CLI Sandbox Workspace", help="Workspace display name")
@@ -115,6 +117,8 @@ def main(argv: list[str] | None = None) -> int:
         print(json.dumps(client.hardware_benchmarks(), indent=2))
     elif args.cmd == "vault":
         print(json.dumps(client.list_blind_vault(), indent=2))
+    elif args.cmd == "vault-asset":
+        print(json.dumps(client.get_vault_asset(args.code), indent=2))
     elif args.cmd == "falsify":
         res = client.falsify(smiles=args.smiles, candidate_name=args.name, modality=args.modality)
         print(json.dumps(res, indent=2))

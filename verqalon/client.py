@@ -67,7 +67,7 @@ class VerqalonClient:
         url = f"{self.base_url}{path}"
         headers = {
             "Accept": "application/json",
-            "User-Agent": "verqalon-python/1.4.0 (+https://verqalon.com)",
+            "User-Agent": "verqalon-python/1.5.0 (+https://verqalon.com)",
         }
         data: Optional[bytes] = None
         if body is not None:
@@ -134,6 +134,27 @@ class VerqalonClient:
         """List anonymized pre-cleared assets in the Blind Vault (BV-NDA) data room."""
         res = self._request("GET", "/api/v1/vault/assets")
         return list(res.get("assets", []))
+
+    def get_vault_asset(self, asset_code: str) -> Dict[str, Any]:
+        """Fetch zero-leak single-asset Blind Vault (BV-NDA) permalink JSON by asset code (e.g. 'VQ-CNS-101')."""
+        return self._request("GET", f"/api/v1/vault/assets/{asset_code.strip().upper()}")
+
+    def vault_feed_xml(self) -> str:
+        """Fetch Verqalon's machine-readable Atom 1.0 XML feed of Blind Vault (BV-NDA) assets."""
+        url = f"{self.base_url}/api/v1/vault/feed.xml"
+        req = urllib.request.Request(
+            url,
+            method="GET",
+            headers={
+                "Accept": "application/atom+xml, application/xml",
+                "User-Agent": "verqalon-python/1.5.0 (+https://verqalon.com)",
+            },
+        )
+        try:
+            with urllib.request.urlopen(req, timeout=self.timeout) as resp:
+                return resp.read().decode("utf-8")
+        except urllib.error.HTTPError as exc:
+            raise VerqalonAPIError(exc.code, exc.read().decode("utf-8", errors="ignore")) from exc
 
     def falsify(
         self,
@@ -313,7 +334,7 @@ class VerqalonClient:
             method="GET",
             headers={
                 "X-API-Key": self.api_key,
-                "User-Agent": "verqalon-python/1.4.0 (+https://verqalon.com)",
+                "User-Agent": "verqalon-python/1.5.0 (+https://verqalon.com)",
             },
         )
         try:

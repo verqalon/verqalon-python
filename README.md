@@ -26,10 +26,10 @@ Verqalon eliminates **90–98%** of dead-end therapeutic molecules (`GC-5`) and 
 
 ---
 
-## Quickstart (`v1.4.0`)
+## Quickstart (`v1.5.0`)
 
 ```bash
-pip install "git+https://github.com/verqalon/verqalon-python.git@v1.4.0"
+pip install "git+https://github.com/verqalon/verqalon-python.git@v1.5.0"
 ```
 
 ### Python API (Molecular `GC-5`, Batch Screening & Pre-Hardware `GC-5H`)
@@ -93,6 +93,7 @@ verqalon status
 verqalon benchmarks
 verqalon hardware-benchmarks
 verqalon vault
+verqalon vault-asset VQ-CNS-101
 verqalon falsify --name CNS-01 --modality cns_lead --smiles "COc1ccc(-c2nc(C3CC3)c(C(=O)N4CCOCC4)o2)cc1F"
 verqalon falsify-hardware --name VQ-HW-CRYO-01 --material invar_36 --substrate fused_silica --dt 296
 verqalon falsify-batch --file candidates.json
