@@ -19,7 +19,9 @@ def main(argv: list[str] | None = None) -> int:
     sub = parser.add_subparsers(dest="cmd", required=True)
 
     sub.add_parser("health", help="Check live Verqalon GC-5 operational status")
+    sub.add_parser("status", help="Fetch public operational & calibration telemetry (702 controls, 8 vault assets)")
     sub.add_parser("benchmarks", help="Fetch the 15 DOI calibration benchmarks (512 controls)")
+    sub.add_parser("hardware-benchmarks", help="Fetch the 5 Pre-Hardware engineering standards cohorts (190 designs)")
     sub.add_parser("vault", help="List Blind Vault (BV-NDA) anonymized out-licensing assets")
 
     p_prov = sub.add_parser("provision", help="Provision an Evaluation Sandbox API key (15 runs/mo)")
@@ -80,8 +82,12 @@ def main(argv: list[str] | None = None) -> int:
     client = VerqalonClient(api_key=getattr(args, "api_key", None), base_url=args.base_url)
     if args.cmd == "health":
         print(json.dumps(client.health(), indent=2))
+    elif args.cmd == "status":
+        print(json.dumps(client.status_metrics(), indent=2))
     elif args.cmd == "benchmarks":
         print(json.dumps(client.benchmarks(), indent=2))
+    elif args.cmd == "hardware-benchmarks":
+        print(json.dumps(client.hardware_benchmarks(), indent=2))
     elif args.cmd == "vault":
         print(json.dumps(client.list_blind_vault(), indent=2))
     elif args.cmd == "falsify":

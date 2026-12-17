@@ -67,7 +67,7 @@ class VerqalonClient:
         url = f"{self.base_url}{path}"
         headers = {
             "Accept": "application/json",
-            "User-Agent": "verqalon-python/1.1.0 (+https://verqalon.com)",
+            "User-Agent": "verqalon-python/1.2.0 (+https://verqalon.com)",
         }
         data: Optional[bytes] = None
         if body is not None:
@@ -115,8 +115,20 @@ class VerqalonClient:
         return self._request("GET", "/api/v1/catalog")
 
     def benchmarks(self) -> Dict[str, Any]:
-        """Retrieve the 15 DOI-calibrated pre-wet-lab falsification benchmarks (512 controls)."""
+        """Retrieve the 15 DOI-calibrated molecular benchmarks (512 controls) + hardware calibration summary."""
         return self._request("GET", "/api/v1/benchmarks")
+
+    def hardware_benchmarks(self) -> Dict[str, Any]:
+        """Retrieve the 5 engineering-standards Pre-Hardware calibration cohorts (HM-01..HM-05, 190 designs)."""
+        return self._request("GET", "/api/v1/benchmarks/hardware")
+
+    def status_metrics(self) -> Dict[str, Any]:
+        """Retrieve public operational & calibration telemetry (zero PII, zero customer structures)."""
+        return self._request("GET", "/api/v1/status/metrics")
+
+    def openapi_spec(self) -> Dict[str, Any]:
+        """Fetch Verqalon's sanitized machine-readable OpenAPI 3.1 schema JSON."""
+        return self._request("GET", "/api/v1/openapi-spec")
 
     def list_blind_vault(self) -> List[Dict[str, Any]]:
         """List anonymized pre-cleared assets in the Blind Vault (BV-NDA) data room."""
@@ -238,7 +250,7 @@ class VerqalonClient:
             method="GET",
             headers={
                 "X-API-Key": self.api_key,
-                "User-Agent": "verqalon-python/1.1.0 (+https://verqalon.com)",
+                "User-Agent": "verqalon-python/1.2.0 (+https://verqalon.com)",
             },
         )
         try:
