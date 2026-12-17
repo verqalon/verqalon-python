@@ -67,6 +67,22 @@ def main(argv: list[str] | None = None) -> int:
     p_cmp.add_argument("--modality-b", default="small_molecule", choices=["small_molecule", "cns_lead", "protac_degrader"])
     p_cmp.add_argument("--api-key", default=None, help="vq_live_... key (or set VERQALON_API_KEY)")
 
+    p_ts = sub.add_parser("trade-study", help="Run 6-Alloy Pareto material sweep across Gates H1-H5")
+    p_ts.add_argument("--demo-preset", default=None, help="Optional cached public preset ID (e.g. hw_cryo_invar_survivor) requiring no API key")
+    p_ts.add_argument("--name", default="VQ-HW-TRADE-01", help="Trade study identifier")
+    p_ts.add_argument("--substrate", default="fused_silica", choices=["fused_silica", "zerodur", "invar_36", "ti_6al_4v", "silicon_wafer", "al_6061_t6"])
+    p_ts.add_argument("--process", default="wire_edm_5axis", choices=["wire_edm_5axis", "cnc_5axis", "diamond_turning"])
+    p_ts.add_argument("--span", type=float, default=38.0)
+    p_ts.add_argument("--web", type=float, default=2.60)
+    p_ts.add_argument("--width", type=float, default=18.0)
+    p_ts.add_argument("--fillet", type=float, default=2.20)
+    p_ts.add_argument("--load", type=float, default=12.0)
+    p_ts.add_argument("--dt", type=float, default=296.0)
+    p_ts.add_argument("--tol", type=float, default=1.5)
+    p_ts.add_argument("--max-drift", type=float, default=12.0)
+    p_ts.add_argument("--min-freq", type=float, default=220.0)
+    p_ts.add_argument("--api-key", default=None, help="vq_live_... key (or set VERQALON_API_KEY)")
+
     p_ver = sub.add_parser("verify-ledger", help="Verify SHA-256 integrity of a KL-SHA256 JSON file")
     p_ver.add_argument("path", help="Path to KL-SHA256-*.json file")
 
@@ -132,6 +148,25 @@ def main(argv: list[str] | None = None) -> int:
             modality_a=args.modality_a,
             modality_b=args.modality_b,
         )
+        print(json.dumps(res, indent=2))
+    elif args.cmd == "trade-study":
+        if args.demo_preset:
+            res = client.demo_hardware_trade_study(preset_id=args.demo_preset)
+        else:
+            res = client.hardware_trade_study(
+                design_name=args.name,
+                mating_substrate=args.substrate,
+                process=args.process,
+                span_mm=args.span,
+                web_thickness_mm=args.web,
+                width_mm=args.width,
+                fillet_radius_mm=args.fillet,
+                applied_load_n=args.load,
+                delta_temp_k=args.dt,
+                tolerance_um=args.tol,
+                max_drift_um=args.max_drift,
+                min_freq_hz=args.min_freq,
+            )
         print(json.dumps(res, indent=2))
     return 0
 

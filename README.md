@@ -26,10 +26,10 @@ Verqalon eliminates **90–98%** of dead-end therapeutic molecules (`GC-5`) and 
 
 ---
 
-## Quickstart (`v1.3.0`)
+## Quickstart (`v1.4.0`)
 
 ```bash
-pip install "git+https://github.com/verqalon/verqalon-python.git@v1.3.0"
+pip install "git+https://github.com/verqalon/verqalon-python.git@v1.4.0"
 ```
 
 ### Python API (Molecular `GC-5`, Batch Screening & Pre-Hardware `GC-5H`)
@@ -75,6 +75,14 @@ print("GC-5H Verdict:", hw_res["verdict"], "MC Yield:", hw_res["gates"][4]["metr
 if hw_res["verdict"] == "PASSED":
     calculix_deck = hw_res["survivor_dossier"]["calculix_fea_inp"]
     step_cad = hw_res["survivor_dossier"]["step_ap242_cad"]
+
+# 4. 6-Alloy Pareto Material Trade Study (Invar-36, Ti-6Al-4V, Al-6061, Al-7075, SS-316L, CVD SiC)
+trade_res = client.hardware_trade_study(
+    design_name="VQ-HW-CRYO-TRADE",
+    mating_substrate="fused_silica",
+    delta_temp_k=296.0,
+)
+print("Pareto Survivors:", trade_res["survivor_count"], "Recommended:", trade_res["recommended_material"])
 ```
 
 ### Command-Line Interface (`verqalon`)
@@ -89,6 +97,7 @@ verqalon falsify --name CNS-01 --modality cns_lead --smiles "COc1ccc(-c2nc(C3CC3
 verqalon falsify-hardware --name VQ-HW-CRYO-01 --material invar_36 --substrate fused_silica --dt 296
 verqalon falsify-batch --file candidates.json
 verqalon compare --name-a PARA --smiles-a "Cc1ccc(S(=O)(=O)Nc2ccc(C(=O)N3CCCC3)cc2)cc1" --name-b ORTHO --smiles-b "Cc1ccc(S(=O)(=O)Nc2ccccc2C(=O)N2CCCC2)cc1"
+verqalon trade-study --demo-preset hw_cryo_invar_survivor
 verqalon verify-ledger KL-SHA256-job_abc123.json
 ```
 
@@ -96,7 +105,8 @@ verqalon verify-ledger KL-SHA256-job_abc123.json
 
 ## Verifiable Technical Proof & Platform Links
 
-- **Permanent Zenodo DOI Technical Whitepaper (`v1.1.0`):** [https://doi.org/10.5281/zenodo.25309148](https://doi.org/10.5281/zenodo.25309148)
+- **Permanent Zenodo DOI Technical Whitepaper (`GC-5 v1.1.0`):** [https://doi.org/10.5281/zenodo.25309148](https://doi.org/10.5281/zenodo.25309148)
+- **Pre-Hardware Technical Whitepaper PDF (`GC-5H v1.0`):** [https://verqalon.com/brand/Verqalon_GC5H_PreHardware_Whitepaper_v1.0.pdf](https://verqalon.com/brand/Verqalon_GC5H_PreHardware_Whitepaper_v1.0.pdf)
 - **Open Hugging Face Parquet Dataset (`CC-BY-4.0`):** [https://huggingface.co/datasets/Verqalon/gc5-falsification-benchmarks](https://huggingface.co/datasets/Verqalon/gc5-falsification-benchmarks)
 - **Interactive Gate Cascade™ Studio (`GC-5` & `GC-5H`):** [https://verqalon.com/studio](https://verqalon.com/studio)
 - **Pre-CRO & Pre-CNC Falsification Audits:** [https://verqalon.com/audits](https://verqalon.com/audits)

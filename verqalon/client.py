@@ -67,7 +67,7 @@ class VerqalonClient:
         url = f"{self.base_url}{path}"
         headers = {
             "Accept": "application/json",
-            "User-Agent": "verqalon-python/1.3.0 (+https://verqalon.com)",
+            "User-Agent": "verqalon-python/1.4.0 (+https://verqalon.com)",
         }
         data: Optional[bytes] = None
         if body is not None:
@@ -257,6 +257,47 @@ class VerqalonClient:
             body["zero_retention"] = bool(zero_retention)
         return self._request("POST", "/api/v1/falsify/hardware", body=body, require_auth=True)
 
+    def hardware_trade_study(
+        self,
+        design_name: str = "VQ-HW-TRADE-01",
+        mating_substrate: str = "fused_silica",
+        process: str = "wire_edm_5axis",
+        span_mm: float = 38.0,
+        web_thickness_mm: float = 2.60,
+        width_mm: float = 18.0,
+        fillet_radius_mm: float = 2.20,
+        applied_load_n: float = 12.0,
+        delta_temp_k: float = 296.0,
+        tolerance_um: float = 1.5,
+        max_drift_um: float = 12.0,
+        min_freq_hz: float = 220.0,
+    ) -> Dict[str, Any]:
+        """
+        Sweep all 6 structural aerospace/cryogenic alloys (Invar-36, Ti-6Al-4V, Al-6061-T6,
+        Al-7075-T651, SS-316L, CVD SiC) across Gates H1-H5 under identical geometry, load,
+        substrate, and Delta T to identify Pareto-optimal surviving alloys. Meters 1 run.
+        """
+        body: Dict[str, Any] = {
+            "design_name": design_name,
+            "material": "invar_36",
+            "mating_substrate": mating_substrate,
+            "process": process,
+            "span_mm": float(span_mm),
+            "web_thickness_mm": float(web_thickness_mm),
+            "width_mm": float(width_mm),
+            "fillet_radius_mm": float(fillet_radius_mm),
+            "applied_load_n": float(applied_load_n),
+            "delta_temp_k": float(delta_temp_k),
+            "tolerance_um": float(tolerance_um),
+            "max_drift_um": float(max_drift_um),
+            "min_freq_hz": float(min_freq_hz),
+        }
+        return self._request("POST", "/api/v1/falsify/hardware/trade-study", body=body, require_auth=True)
+
+    def demo_hardware_trade_study(self, preset_id: str = "hw_cryo_invar_survivor") -> Dict[str, Any]:
+        """Fetch a cached read-only 6-Alloy Pareto Trade Study for a public calibration preset (no API key required)."""
+        return self._request("GET", f"/api/v1/demo/hardware/trade-study/{preset_id}")
+
     def export_job_artifact(self, job_id: str, export_format: str) -> str:
         """
         Download a persisted artifact as raw UTF-8 text.
@@ -272,7 +313,7 @@ class VerqalonClient:
             method="GET",
             headers={
                 "X-API-Key": self.api_key,
-                "User-Agent": "verqalon-python/1.3.0 (+https://verqalon.com)",
+                "User-Agent": "verqalon-python/1.4.0 (+https://verqalon.com)",
             },
         )
         try:
